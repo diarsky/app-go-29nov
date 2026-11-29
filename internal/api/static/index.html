@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>WhatsApp Gateway · Dashboard</title>
+    <link rel="stylesheet" href="/dashboard/assets/dashboard.css">
+    <script src="/dashboard/assets/dashboard.js" defer></script>
+  </head>
+  <body>
+    <main id="login-view" class="login-shell" hidden>
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <p class="eyebrow">PERSONAL GATEWAY</p>
+        <h1 id="login-title">Welcome back</h1>
+        <p class="muted">Sign in with the gateway API key to manage your linked device.</p>
+        <form id="login-form">
+          <label for="api-key">Gateway API key</label>
+          <input id="api-key" name="api_key" type="password" autocomplete="current-password" required>
+          <button class="button button-primary button-wide" type="submit">Sign in securely</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+        <p class="security-note">Your API key is used only for sign-in and is not retained in browser storage.</p>
+      </section>
+    </main>
+
+    <div id="dashboard-view" class="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/dashboard/" aria-label="Gateway dashboard home">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span><strong>WA Gateway</strong><small>Personal workspace</small></span>
+        </a>
+        <nav aria-label="Dashboard sections">
+          <a class="nav-link active" href="#overview">Overview</a>
+          <a class="nav-link" href="#pairing">Device pairing</a>
+          <a class="nav-link" href="#messaging">Send a message</a>
+          <a class="nav-link" href="#api-console">API console</a>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="secure-indicator"><span class="indicator-dot"></span> Private session</span>
+          <button id="session-logout" class="button button-quiet" type="button">Sign out</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">OPERATIONS</p>
+            <h1>Gateway dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="connection-pill" class="status-pill status-disconnected">
+              <span class="indicator-dot"></span><span id="connection-label">Disconnected</span>
+            </span>
+            <button id="refresh-button" class="button button-secondary" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <section id="overview" class="section-block" aria-labelledby="overview-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE STATUS</p>
+              <h2 id="overview-title">Overview</h2>
+            </div>
+            <p id="last-updated" class="muted small-text">Waiting for status…</p>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card">
+              <span class="stat-label">Connection</span>
+              <strong id="status-value">—</strong>
+              <span class="stat-detail">WhatsApp linked-device session</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Phone number</span>
+              <strong id="phone-value">—</strong>
+              <span class="stat-detail">Connected account</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Service uptime</span>
+              <strong id="uptime-value">—</strong>
+              <span class="stat-detail">Since this gateway process started</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">API health</span>
+              <strong id="health-value">Checking</strong>
+              <span class="stat-detail">Public health endpoint</span>
+            </article>
+          </div>
+          <p id="overview-error" class="inline-error" role="status"></p>
+        </section>
+
+        <div class="content-grid">
+          <section id="pairing" class="panel" aria-labelledby="pairing-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LINKED DEVICE</p>
+                <h2 id="pairing-title">Device pairing</h2>
+              </div>
+              <span class="panel-icon" aria-hidden="true">01</span>
+            </div>
+            <p class="muted">When the connection is awaiting a link, scan this QR code from WhatsApp on your phone.</p>
+            <div id="qr-empty" class="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌁</span>
+              <strong>No QR code pending</strong>
+              <span>The code appears here when a new device needs pairing.</span>
+            </div>
+            <div id="qr-content" class="qr-content" hidden>
+              <img id="qr-image" class="qr-image" alt="WhatsApp device pairing QR code">
+              <div class="qr-string-label">Raw pairing string</div>
+              <code id="qr-string" class="qr-string"></code>
+              <button id="copy-qr" class="button button-secondary button-wide" type="button">Copy pairing string</button>
+            </div>
+          </section>
+
+          <section id="messaging" class="panel" aria-labelledby="message-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONAL CHAT</p>
+                <h2 id="message-title">Send a message</h2>
+              </div>
+              <span class="panel-icon" aria-hidden="true">02</span>
+            </div>
+            <p class="muted">Send one text message to a personal phone number. Group and broadcast destinations are not supported.</p>
+            <form id="message-form" class="stack-form">
+              <label for="recipient">Recipient phone number</label>
+              <input id="recipient" name="to" type="tel" inputmode="tel" autocomplete="tel" placeholder="+628123456789" pattern="\+?[0-9]{5,15}" required>
+              <label for="message-text">Message</label>
+              <textarea id="message-text" name="text" rows="4" maxlength="4096" placeholder="Write a message…" required></textarea>
+              <div class="form-footer">
+                <span class="muted small-text">Text only · up to 4,096 characters</span>
+                <button id="send-button" class="button button-primary" type="submit">Send message</button>
+              </div>
+              <p id="message-result" class="form-result" role="status"></p>
+            </form>
+          </section>
+        </div>
+
+        <section id="api-console" class="panel api-panel" aria-labelledby="api-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">DIAGNOSTICS</p>
+              <h2 id="api-title">API test console</h2>
+            </div>
+            <span class="panel-icon" aria-hidden="true">03</span>
+          </div>
+          <p class="muted">Run an allowlisted gateway request and inspect its HTTP status, latency, and JSON response. No API key is exposed to the page.</p>
+          <form id="api-test-form" class="api-test-form">
+            <div class="api-test-controls">
+              <div class="field-grow">
+                <label for="api-test-route">Endpoint</label>
+                <select id="api-test-route">
+                  <option value="health">GET /health</option>
+                  <option value="status">GET /api/v1/status</option>
+                  <option value="qr">GET /api/v1/auth/qr</option>
+                  <option value="send">POST /api/v1/messages/send</option>
+                  <option value="logout">POST /api/v1/auth/logout · destructive</option>
+                </select>
+              </div>
+              <button id="run-api-test" class="button button-primary" type="submit">Run test</button>
+            </div>
+            <div id="api-body-field" class="api-body-field">
+              <label for="api-test-body">Request JSON</label>
+              <textarea id="api-test-body" rows="4" spellcheck="false">{ "to": "+628123456789", "text": "Test message from the gateway dashboard" }</textarea>
+              <span class="muted small-text">The send test delivers a real WhatsApp message.</span>
+            </div>
+          </form>
+          <div class="response-header">
+            <strong>Response</strong>
+            <span id="api-response-meta" class="muted small-text">No request yet</span>
+          </div>
+          <pre id="api-response" class="response-output" tabindex="0" aria-live="polite">Run an endpoint test to inspect its response.</pre>
+        </section>
+
+        <section class="danger-zone" aria-labelledby="device-actions-title">
+          <div>
+            <p class="eyebrow">DEVICE ACTIONS</p>
+            <h2 id="device-actions-title">Unlink this device</h2>
+            <p class="muted">This logs out the WhatsApp linked device and deletes its saved session from Redis. Pairing again will be required.</p>
+          </div>
+          <button id="whatsapp-logout" class="button button-danger" type="button">Log out WhatsApp</button>
+        </section>
+
+        <footer class="page-footer">
+          <span>Unofficial personal gateway</span>
+          <span>Session protected · API key is not exposed to the page</span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

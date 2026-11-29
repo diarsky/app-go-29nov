@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"strings"
+
+	"github.com/diarsky/app-go-29nov/internal/whatsapp"
 )
 
 type sendRequest struct {
@@ -43,4 +45,68 @@ func normalizeRecipient(recipient string) (string, error) {
 		}
 	}
 	return recipient, nil
+}
+
+func healthHandler(manager *whatsapp.Manager) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		snapshot := manager.Snapshot()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status": "ok", "wa_connected": snapshot.Status == whatsapp.StatusConnected,
+		})
+	}
+}
+
+func statusHandler(manager *whatsapp.Manager) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		snapshot := manager.Snapshot()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status": snapshot.Status, "phone_number": snapshot.PhoneNumber,
+			"uptime_seconds": int64(snapshot.Uptime.Seconds()),
+		})
+	}
+}
+
+func qrHandler(manager *whatsapp.Manager) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		qrString, qrPNG, ok := manager.QR()
+		if !ok {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "QR code is not pending"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"qr_string": qrString, "qr_base64_png": qrPNG})
+	}
+}
+
+func sendMessageHandler(manager *whatsapp.Manager) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var request sendRequest
+		if err := decodeJSON(w, r, &request); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		recipient, err := normalizeRecipient(request.To)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		if strings.TrimSpace(request.Text) == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "text is required"})
+			return
+		}
+		if err := manager.SendText(r.Context(), recipient, request.Text); err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "sent"})
+	}
+}
+
+func whatsappLogoutHandler(manager *whatsapp.Manager) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := manager.Logout(r.Context()); err != nil {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "logging_out"})
+	}
 }

@@ -72,6 +72,18 @@ Check status:
 curl -H "X-API-Key: $API_KEY" http://localhost:8080/api/v1/status
 ```
 
+## Dashboard
+
+Open `https://<your-domain>/dashboard` and sign in with the configured `API_KEY`. The dashboard provides:
+
+- Connection health, WhatsApp status, phone number, uptime, and pairing QR code.
+- A confirmed send-message form and confirmed WhatsApp device logout action.
+- An API test console for the gateway's health, status, QR, send, and logout endpoints.
+
+The dashboard only calls fixed, allowlisted gateway routes; it does not accept arbitrary URLs or expose the API key to page scripts. Sign-in exchanges the API key for a 12-hour, `HttpOnly`, `SameSite=Strict` session cookie. State-changing dashboard requests require a CSRF token. Sessions are held in server memory, so a process restart signs dashboard users out; the WhatsApp device session remains stored in Redis. Login attempts are rate limited per client IP.
+
+Serve the dashboard over HTTPS in production. When TLS terminates at a reverse proxy, configure it to set `X-Forwarded-Proto: https` and to overwrite any client-supplied value. Restrict access to the dashboard at the proxy/network layer if it should be private to operators.
+
 ## Webhook
 
 Incoming one-to-one messages are queued to a small worker pool. The gateway sends an HTTP POST with:
@@ -107,7 +119,7 @@ Webhook redirects are not followed; configure the final HTTP(S) endpoint directl
 2. Deploy this repository; Railway builds the included Dockerfile.
 3. Configure `REDIS_URL` from the Redis service, and set a strong `API_KEY`.
 4. Set `WEBHOOK_URL` and `WEBHOOK_SECRET` if webhook delivery is required.
-5. Generate a public domain and scan the QR code from `/api/v1/auth/qr`.
+5. Generate a public domain, open `/dashboard` over HTTPS, and sign in with `API_KEY`. Use the dashboard to scan the QR code and operate the gateway; the API remains available for integrations.
 
 `railway.toml` configures `/health` as the health check and enables restart-on-failure. Railway sends `SIGTERM` during redeploy; the service disconnects without logging out and drains queued webhook work before exit.
 
