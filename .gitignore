@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+/server
+/bin/
+/dist/
+/coverage.out
+/coverage.html
+.idea/
+.vscode/
+*.swp
+*.tmp

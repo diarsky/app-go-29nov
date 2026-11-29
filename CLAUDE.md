@@ -12,7 +12,7 @@ Proyek ini adalah layanan **Unofficial WhatsApp API Gateway** berbasis **Golang*
 ---
 
 ## 2. Tech Stack & Dependensi Utama
-- **Bahasa:** Go `1.22+` (memanfaatkan `net/http` routing standar yang cepat & ringan, serta `log/slog` untuk *structured JSON logging*).
+- **Bahasa:** Go `1.26+` (memanfaatkan `net/http` routing standar yang cepat & ringan, serta `log/slog` untuk *structured JSON logging*; versi ini mengikuti persyaratan dependensi `whatsmeow` saat ini).
 - **WhatsApp Protocol Library:** `go.mau.fi/whatsmeow` (implementasi protokol WhatsApp Multi-Device berbasis WebSocket tanpa browser/Puppeteer).
 - **Database / State Store:** Redis via `github.com/redis/go-redis/v9`.
 - **QR Code Generator:** `github.com/skip2/go-qrcode` (untuk merender QR Code dalam bentuk Base64 PNG / terminal string saat *pairing*).
@@ -139,7 +139,7 @@ whatsapp-personal-gateway/
 │       └── filter.go               # Filtering ketat khusus pesan personal & ekstraksi teks
 ├── .env.example                    # Template konfigurasi environment
 ├── .gitignore                      # Ignore binary, .env, IDE files
-├── Dockerfile                      # Multi-stage build (golang:1.22-alpine -> scratch/alpine)
+├── Dockerfile                      # Multi-stage build (golang:1.26-alpine -> alpine)
 ├── railway.toml                    # Konfigurasi deploy, healthcheck & restart policy Railway
 ├── go.mod
 ├── go.sum
@@ -174,8 +174,8 @@ restartPolicyMaxRetries = 10
 ```
 
 ### Spesifikasi `Dockerfile`
-- **Stage 1 (Builder):** `golang:1.22-alpine`, install `ca-certificates` & `tzdata`, build binary statis dengan `CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/server ./cmd/server`.
-- **Stage 2 (Runner):** `alpine:3.20` (atau `gcr.io/distroless/static-debian12`), salin sertifikat SSL (`ca-certificates.crt`), binary `/app/server`, jalankan sebagai non-root user.
+- **Stage 1 (Builder):** `golang:1.26-alpine`, install `ca-certificates` & `tzdata`, build binary statis dengan `CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/server ./cmd/server`.
+- **Stage 2 (Runner):** `alpine:3.22` (atau `gcr.io/distroless/static-debian12`), salin sertifikat SSL (`ca-certificates.crt`), binary `/app/server`, jalankan sebagai non-root user.
 
 ---
 
